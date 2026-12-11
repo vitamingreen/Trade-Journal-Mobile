@@ -698,21 +698,16 @@
       margin-top: 14px;
     }
   
-    /* ===== 글꼴·색상 통일 ===== */
     :root {
       --font-sans: "Noto Sans KR", "Malgun Gothic", sans-serif;
       --font-serif: "Noto Serif KR", Georgia, "Malgun Gothic", serif;
       --text: #000000;
       --muted: #333333;
     }
-    body, textarea, input, select, button, label, span, div, li, ul, p, h2 {
-      font-family: var(--font-sans);
-    }
+    body, textarea, input, select, button, label, span, div, li, ul, p, h2 { font-family: var(--font-sans); }
     h1, .card-ticker, .in-ticker, .ac-name { font-family: var(--font-serif) !important; }
     button, .hbtn, .main-tab, .type-toggle-btn, .chip, .mini-btn, .subtle-file-btn,
-    .gallery-nav, .modal-btn, .draft-del, select, .card-code, .ac-code, .in-code, .in-date {
-      font-family: var(--font-sans) !important;
-    }
+    .gallery-nav, .modal-btn, .draft-del, select, .card-code, .ac-code, .in-code, .in-date { font-family: var(--font-sans) !important; }
     body, textarea, input, select { color: #000; }
     button, .hbtn, .main-tab, .type-toggle-btn, .chip, select { color: #000; }
     .main-tab:not(.active), .type-toggle-btn:not(.active), .mini-btn, .subtle-file-btn { color: #333; }
@@ -731,45 +726,26 @@
     .bullets { font-size: 14.5px; line-height: 1.6; }
     .search-box { font-size: 13.5px; }
     .in-ticker { font-size: 14px; }
-
     header { margin-bottom: 14px; align-items: center; }
     .title-wrap { flex-wrap: nowrap; }
     h1 { line-height: 1.3; white-space: nowrap; }
-
-    .in-date, .weekday-inline, .card-date {
-      font-size: 13px !important; letter-spacing: 0; white-space: nowrap; line-height: 1.3;
-    }
+    .in-date, .weekday-inline, .card-date { font-size: 13px !important; letter-spacing: 0; white-space: nowrap; line-height: 1.3; }
     .in-date { width: 98px; padding: 6px 0 6px 2px !important; }
     @supports (field-sizing: content) { .in-date { field-sizing: content; width: auto; } }
     .in-date::-webkit-calendar-picker-indicator { display: none; }
     .date-box { gap: 4px; padding: 0 8px; }
     .date-pick-icon { display: inline-flex; align-items: center; cursor: pointer; padding-left: 4px; }
-
     .card-head > div:first-child { min-width: 0; flex: 1 1 auto; }
     .card-date { flex-shrink: 0; padding-top: 3px; }
     .card-foot { justify-content: flex-end; margin-top: 12px; }
-
     #chipsWrap, .chips { display: none !important; }
-
-    /* 헤더: JSON / HTML 각각 한 그룹 */
     .header-actions { gap: 6px; flex-wrap: nowrap; align-items: center; }
-    .hgroup {
-      display: inline-flex; align-items: stretch; border: 1px solid var(--border);
-      border-radius: 7px; overflow: hidden; background: var(--card);
-    }
-    .hlabel {
-      display: inline-flex; align-items: center; padding: 0 8px; font-size: 11.5px;
-      background: #f1f3f5; color: #333; border-right: 1px solid var(--border);
-    }
-    .hbtn {
-      display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap;
-      border: 1px solid var(--border); background: var(--card);
-      padding: 4px 9px; font-size: 12px; line-height: 1.4; border-radius: 7px;
-    }
+    .hgroup { display: inline-flex; align-items: stretch; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: var(--card); }
+    .hlabel { display: inline-flex; align-items: center; padding: 0 8px; font-size: 11.5px; background: #f1f3f5; color: #333; border-right: 1px solid var(--border); }
+    .hbtn { display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; border: 1px solid var(--border); background: var(--card); padding: 4px 9px; font-size: 12px; line-height: 1.4; border-radius: 7px; }
     .hgroup .hbtn { border: none; border-radius: 0; }
     .hgroup .hbtn + .hbtn { border-left: 1px solid var(--border); }
     .hbtn:hover { background: #f1f3f5; }
-
     @media (max-width: 600px) {
       .card { padding: 14px 14px; }
       .card-ticker { font-size: 16px; }
@@ -785,7 +761,7 @@
     <header>
       <div class="title-wrap">
         <h1>Trade Journal</h1>
-        <span id="syncBadge" class="sync-badge connected">GitHub 자동 저장됨 (탐구 2 · 매매 0)</span>
+        <span id="syncBadge" class="sync-badge connected">로컬 실시간 저장 (탐구 0 · 매매 3)</span>
       </div>
       <div class="header-actions">
         <button type="button" class="hbtn" onclick="openSettings()">GitHub 연동</button>
@@ -823,7 +799,7 @@
         <div class="date-box">
           <input type="date" id="dateInput" class="in-date" tabindex="-1" onchange="handleDateChange()" onclick="try{this.showPicker()}catch(e){}">
           <span id="weekdayBadge" class="weekday-inline">(금)</span>
-          <span class="date-pick-icon" onclick="try{document.getElementById('dateInput').showPicker()}catch(e){document.getElementById('dateInput').focus()}" title="날짜 선택"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#333" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"></rect><path d="M2 6.5h12M5 1.5v3M11 1.5v3"></path></svg></span>
+          <span class="date-pick-icon" onclick="try{document.getElementById('dateInput').showPicker()}catch(e){document.getElementById('dateInput').focus()}" title="날짜 선택"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#333" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></svg></span>
         </div>
 
         <input type="hidden" id="marketInput" value="">
@@ -837,7 +813,7 @@
       <textarea id="memoInput" placeholder="한 줄에 하나씩 입력 시 자동으로 불렛포인트 정리" oninput="scheduleLiveSync()"></textarea>
 
       <div class="composer-foot">
-        <span id="statusText" class="status-text">실시간 저장 완료 (로컬 + GitHub study_data.json) · 새 기록: Alt+N</span>
+        <span id="statusText" class="status-text">화면 어디서든 Ctrl+V로 차트 붙여넣기 · 입력 즉시 자동 저장 · 새 기록: Alt+N</span>
         <div class="foot-actions">
           <label class="subtle-file-btn" title="이미지 파일 첨부">
             + 이미지 선택
@@ -943,7 +919,6 @@
 
     let activeTab = "all"; // 'all' | 'study' | 'trade'
     const __EXPORTED_TEMPLATE__ = true;
-    const __EXPORTED_TEMPLATE__ = true;
     let store = { trade: [], study: [] };
     let remoteSha = { trade: null, study: null };
     let draftImages = [];
@@ -993,10 +968,6 @@
     }
 
     async function init() {
-      if (typeof __EXPORTED_TEMPLATE__ !== 'undefined' && __EXPORTED_TEMPLATE__) {
-        localStorage.removeItem(LOCAL_DATA_KEYS.trade);
-        localStorage.removeItem(LOCAL_DATA_KEYS.study);
-      }
       if (typeof __EXPORTED_TEMPLATE__ !== 'undefined' && __EXPORTED_TEMPLATE__) {
         localStorage.removeItem(LOCAL_DATA_KEYS.trade);
         localStorage.removeItem(LOCAL_DATA_KEYS.study);
@@ -1924,10 +1895,12 @@
 
       let htmlOut = "<!DOCTYPE html>\n" + clone.outerHTML;
       // 저장된 기록을 불러오는 초기 로컬/깃허브 로드가 빈 상태로 시작하도록 템플릿 플래그 주입
-      htmlOut = htmlOut.replace(
-        "let store = { trade: [], study: [] };",
-        "const __EXPORTED_TEMPLATE__ = true;\n    let store = { trade: [], study: [] };"
-      );
+      if (htmlOut.indexOf("const __EXPORTED_TEMPLATE__") === -1) {
+        htmlOut = htmlOut.replace(
+          "let store = { trade: [], study: [] };",
+          "const __EXPORTED_TEMPLATE__ = true;\n    let store = { trade: [], study: [] };"
+        );
+      }
       htmlOut = htmlOut.replace(
         "async function init() {",
         "async function init() {\n      if (typeof __EXPORTED_TEMPLATE__ !== 'undefined' && __EXPORTED_TEMPLATE__) {\n        localStorage.removeItem(LOCAL_DATA_KEYS.trade);\n        localStorage.removeItem(LOCAL_DATA_KEYS.study);\n      }"
