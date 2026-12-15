@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head>
+<html lang="ko" data-grammarly-go-enrollment-listener-ready=""><grammarly-extension data-grammarly-shadow-root="true" class="gr_no_print" style="visibility: visible !important; position: absolute; top: 0px; left: 0px; pointer-events: none; margin: 0px; border: 0px; --rem: 16;"></grammarly-extension><grammarly-extension data-grammarly-shadow-root="true" class="gr_no_print" style="visibility: visible !important; position: absolute; top: 0px; left: 0px; pointer-events: none; margin: 0px; border: 0px; --rem: 16;"></grammarly-extension><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trade Journal</title>
@@ -755,13 +755,13 @@
       .hbtn { padding: 3px 7px; font-size: 11.5px; }
     }
   </style>
-</head>
-<body>
+<style></style></head>
+<body data-new-gr-c-s-check-loaded="14.1356.0" data-gr-ext-installed="" data-new-gr-c-s-loaded="14.1356.0">
   <div class="container">
     <header>
       <div class="title-wrap">
         <h1>Trade Journal</h1>
-        <span id="syncBadge" class="sync-badge connected">로컬 실시간 저장 (탐구 0 · 매매 3)</span>
+        <span id="syncBadge" class="sync-badge connected">GitHub 자동 저장됨 (탐구 7 · 매매 0)</span>
       </div>
       <div class="header-actions">
         <button type="button" class="hbtn" onclick="openSettings()">GitHub 연동</button>
@@ -774,6 +774,14 @@
           <span class="hlabel">HTML</span>
           <button type="button" class="hbtn" title="HTML 내보내기" onclick="exportHtmlTemplate()">내보내기</button>
           <label class="hbtn" title="HTML 가져오기">가져오기<input type="file" id="importHtmlInput" accept="text/html,.html" style="display:none;" onchange="handleImportHtml(event)"></label>
+        </div>
+        <div class="hgroup">
+          <span class="hlabel">TXT</span>
+          <button type="button" class="hbtn" title="모든 기록을 TXT로 내려받기" onclick="exportTxtBackup()">내려받기</button>
+        </div>
+        <div class="hgroup">
+          <span class="hlabel">저장 폴더</span>
+          <button type="button" class="hbtn" title="HTML·JSON·TXT 내보내기 저장 폴더 지정 (PC 크롬/엣지)" onclick="chooseExportFolder()">지정</button>
         </div>
       </div>
     </header>
@@ -798,8 +806,8 @@
 
         <div class="date-box">
           <input type="date" id="dateInput" class="in-date" tabindex="-1" onchange="handleDateChange()" onclick="try{this.showPicker()}catch(e){}">
-          <span id="weekdayBadge" class="weekday-inline">(금)</span>
-          <span class="date-pick-icon" onclick="try{document.getElementById('dateInput').showPicker()}catch(e){document.getElementById('dateInput').focus()}" title="날짜 선택"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#333" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></svg></span>
+          <span id="weekdayBadge" class="weekday-inline">(수)</span>
+          <span class="date-pick-icon" onclick="try{document.getElementById('dateInput').showPicker()}catch(e){document.getElementById('dateInput').focus()}" title="날짜 선택"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#333" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"></rect><path d="M2 6.5h12M5 1.5v3M11 1.5v3"></path></svg></span>
         </div>
 
         <input type="hidden" id="marketInput" value="">
@@ -810,10 +818,10 @@
 
       <div id="draftStrip" class="draft-strip"></div>
 
-      <textarea id="memoInput" placeholder="한 줄에 하나씩 입력 시 자동으로 불렛포인트 정리" oninput="scheduleLiveSync()"></textarea>
+      <textarea id="memoInput" placeholder="한 줄에 하나씩 입력 시 자동으로 불렛포인트 정리" oninput="scheduleLiveSync()" spellcheck="false"></textarea>
 
       <div class="composer-foot">
-        <span id="statusText" class="status-text">화면 어디서든 Ctrl+V로 차트 붙여넣기 · 입력 즉시 자동 저장 · 새 기록: Alt+N</span>
+        <span id="statusText" class="status-text">실시간 저장 완료 (로컬 + GitHub study_data.json) · 새 기록: Alt+N</span>
         <div class="foot-actions">
           <label class="subtle-file-btn" title="이미지 파일 첨부">
             + 이미지 선택
@@ -972,9 +980,14 @@
         localStorage.removeItem(LOCAL_DATA_KEYS.trade);
         localStorage.removeItem(LOCAL_DATA_KEYS.study);
       }
+      if (typeof __EXPORTED_TEMPLATE__ !== 'undefined' && __EXPORTED_TEMPLATE__) {
+        localStorage.removeItem(LOCAL_DATA_KEYS.trade);
+        localStorage.removeItem(LOCAL_DATA_KEYS.study);
+      }
       applyTabUI();
       resetDate();
       loadFromLocal();
+      sanitizeMetaAndSave(false);
       renderChips();
       renderFeed();
 
@@ -983,6 +996,7 @@
         try {
           await loadTabFromGitHub(cfg, "trade");
           await loadTabFromGitHub(cfg, "study");
+          await sanitizeMetaAndSave(true);
           setSyncBadge("GitHub 실시간 동기화 (탐구 " + store.study.length + " · 매매 " + store.trade.length + ")", "connected");
           renderChips();
           renderFeed();
@@ -1310,13 +1324,14 @@
     function handleTickerInput() {
       const raw = document.getElementById("tickerInput").value.trim();
       const key = raw.toLowerCase();
-      const exact = PRESET_BY_NAME.get(key) || PRESET_BY_CODE.get(key);
-      if (exact) {
-        document.getElementById("codeInput").value = exact.code || "";
-        document.getElementById("sectorInput").value = exact.sector || "";
-        document.getElementById("stypeInput").value = exact.stockType || "";
-        document.getElementById("marketInput").value = exact.market || "";
-      }
+      // 종목명 완전일치, 또는 3자 이상 코드 완전일치일 때만 자동 부여 (짧은 글자 우연 일치 방지)
+      let exact = PRESET_BY_NAME.get(key);
+      if (!exact && key.length >= 3) exact = PRESET_BY_CODE.get(key);
+      // 일치하지 않으면 이전에 자동 부여된 값까지 모두 초기화
+      document.getElementById("codeInput").value = exact ? (exact.code || "") : "";
+      document.getElementById("sectorInput").value = exact ? (exact.sector || "") : "";
+      document.getElementById("stypeInput").value = exact ? (exact.stockType || "") : "";
+      document.getElementById("marketInput").value = exact ? (exact.market || "") : "";
       renderAutocomplete();
       scheduleLiveSync(false);
     }
@@ -1830,21 +1845,178 @@
       renderFeed();
     }
 
-    function exportJsonBackup() {
+
+    // ===== 기록 메타(코드/시장/업종) 보정: 종목명과 맞지 않는 값 제거 =====
+    async function sanitizeMetaAndSave(commit) {
+      const changedTabs = [];
+      ["study", "trade"].forEach(function(tab) {
+        let changed = false;
+        (store[tab] || []).forEach(function(r) {
+          if (!r || !(r.code || r.market || r.sector || r.stockType)) return;
+          const name = String(r.ticker || "").trim().toLowerCase();
+          const code = String(r.code || "");
+          const ok = TICKER_PRESETS.some(function(it) {
+            return String(it[1]) === code &&
+              (String(it[2]).toLowerCase() === name || String(it[1]).toLowerCase() === name);
+          });
+          if (!ok) {
+            r.code = ""; r.market = ""; r.sector = ""; r.stockType = "";
+            changed = true;
+          }
+        });
+        if (changed) changedTabs.push(tab);
+      });
+      for (let i = 0; i < changedTabs.length; i++) {
+        saveTabToLocal(changedTabs[i]);
+        if (commit) {
+          try { await commitTabToGitHub(changedTabs[i]); } catch (e) {}
+        }
+      }
+    }
+
+    // ===== 내보내기 공통: 지정 폴더 저장 (File System Access API) / 미지원 시 일반 다운로드 =====
+    function idbOpen() {
+      return new Promise(function(resolve, reject) {
+        const r = indexedDB.open("tradeJournalExportDir", 1);
+        r.onupgradeneeded = function() { r.result.createObjectStore("h"); };
+        r.onsuccess = function() { resolve(r.result); };
+        r.onerror = function() { reject(r.error); };
+      });
+    }
+    async function idbGet(key) {
+      const db = await idbOpen();
+      return new Promise(function(resolve, reject) {
+        const q = db.transaction("h").objectStore("h").get(key);
+        q.onsuccess = function() { resolve(q.result); };
+        q.onerror = function() { reject(q.error); };
+      });
+    }
+    async function idbSet(key, val) {
+      const db = await idbOpen();
+      return new Promise(function(resolve, reject) {
+        const t = db.transaction("h", "readwrite");
+        t.objectStore("h").put(val, key);
+        t.oncomplete = function() { resolve(); };
+        t.onerror = function() { reject(t.error); };
+      });
+    }
+    async function getExportDir(forcePick) {
+      if (!window.showDirectoryPicker) return null;
+      let dir = null;
+      if (!forcePick) {
+        try { dir = await idbGet("dir"); } catch (e) {}
+      }
+      if (dir) {
+        try {
+          let p = await dir.queryPermission({ mode: "readwrite" });
+          if (p !== "granted") p = await dir.requestPermission({ mode: "readwrite" });
+          if (p === "granted") return dir;
+        } catch (e) {}
+      }
+      dir = await window.showDirectoryPicker({ mode: "readwrite", id: "tradeJournalExport" });
+      try { await idbSet("dir", dir); } catch (e) {}
+      return dir;
+    }
+    function downloadViaAnchor(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    async function saveExportFile(filename, blob) {
+      const statusEl = document.getElementById("statusText");
+      if (window.showDirectoryPicker) {
+        try {
+          const dir = await getExportDir(false);
+          if (dir) {
+            const fh = await dir.getFileHandle(filename, { create: true });
+            const w = await fh.createWritable();
+            await w.write(blob);
+            await w.close();
+            statusEl.textContent = "저장 폴더(" + dir.name + ")에 저장됨: " + filename;
+            return true;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            statusEl.textContent = "폴더 선택이 취소되어 저장하지 않았습니다.";
+            return false;
+          }
+        }
+      }
+      downloadViaAnchor(filename, blob);
+      statusEl.textContent = "브라우저 기본 다운로드 폴더에 저장됨: " + filename + " (폴더 지정 미지원/차단 시)";
+      return true;
+    }
+    async function chooseExportFolder() {
+      if (!window.showDirectoryPicker) {
+        alert("이 브라우저는 폴더 지정을 지원하지 않습니다. (PC 크롬·엣지 필요)\n기존처럼 기본 다운로드 폴더에 저장됩니다.");
+        return;
+      }
+      try {
+        const dir = await getExportDir(true);
+        document.getElementById("statusText").textContent = "저장 폴더 지정됨: " + dir.name;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        alert("폴더를 지정하지 못했습니다. 다운로드·문서 같은 시스템 폴더는 차단될 수 있으니 하위 폴더를 선택해 주세요.");
+      }
+    }
+    function getExportStamp() {
+      const d = new Date();
+      const p = function(n) { return String(n).padStart(2, "0"); };
+      return String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+    }
+
+    // ===== TXT 백업 =====
+    function buildTxtBackup() {
+      const wd = ["일", "월", "화", "수", "목", "금", "토"];
+      const p = function(n) { return String(n).padStart(2, "0"); };
+      const now = new Date();
+      const lines = [];
+      lines.push("Trade Journal 백업");
+      lines.push("내보낸 시각: " + now.getFullYear() + "-" + p(now.getMonth() + 1) + "-" + p(now.getDate()) + " " + p(now.getHours()) + ":" + p(now.getMinutes()));
+      lines.push("탐구 " + store.study.length + "건 · 매매 " + store.trade.length + "건");
+      [["study", "탐구기록"], ["trade", "매매기록"]].forEach(function(pair) {
+        const list = (store[pair[0]] || []).slice().sort(function(a, b) {
+          return String(a.date || "").localeCompare(String(b.date || ""));
+        });
+        lines.push("");
+        lines.push("========== " + pair[1] + " (" + list.length + ") ==========");
+        list.forEach(function(r) {
+          let dayStr = r.date || "";
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dayStr)) {
+            dayStr += " (" + wd[new Date(dayStr + "T00:00:00").getDay()] + ")";
+          }
+          lines.push("");
+          lines.push("[" + dayStr + "] " + (r.ticker || "미지정"));
+          const meta = [];
+          if (r.code) meta.push("코드: " + r.code);
+          if (r.market) meta.push("시장: " + r.market);
+          if (r.sector) meta.push("업종: " + r.sector);
+          if (r.stockType) meta.push("구분: " + r.stockType);
+          if (meta.length) lines.push("  " + meta.join(" | "));
+          (r.bullets || []).forEach(function(b) { lines.push("  - " + b); });
+          if (r.images && r.images.length) lines.push("  [이미지 " + r.images.length + "장]");
+        });
+      });
+      return "\uFEFF" + lines.join("\r\n") + "\r\n";
+    }
+    async function exportTxtBackup() {
+      const blob = new Blob([buildTxtBackup()], { type: "text/plain;charset=utf-8" });
+      await saveExportFile("Trade-Journal-" + getExportStamp() + ".txt", blob);
+    }
+
+    async function exportJsonBackup() {
       const payload = {
         exportedAt: new Date().toISOString(),
         study: store.study,
         trade: store.trade
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "journal_backup_" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await saveExportFile("journal_backup_" + new Date().toISOString().slice(0, 10) + ".json", blob);
     }
 
     async function handleRestoreJson(e) {
@@ -1873,7 +2045,7 @@
     }
 
     // 기록 데이터(store, 토큰 등)를 비운 순수 구조 HTML 내보내기
-    function exportHtmlTemplate() {
+    async function exportHtmlTemplate() {
       const clone = document.documentElement.cloneNode(true);
 
       // 입력값·작성중 상태·토큰 값 초기화
@@ -1907,15 +2079,8 @@
       );
 
       const blob = new Blob([htmlOut], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Trade Journal.html";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      document.getElementById("statusText").textContent = "기록 데이터가 제외된 구조 HTML 파일을 내보냈습니다.";
+      // 작업 중인 파일 덮어쓰기 방지를 위해 시각이 포함된 이름으로 저장
+      await saveExportFile("Trade-Journal-template-" + getExportStamp() + ".html", blob);
     }
 
     // 수정된 구조 HTML 파일을 가져오면서 기존 기록 데이터(store)와 GitHub 연동 설정은 유지·적용
@@ -1969,4 +2134,4 @@
   </script>
 
 
-</body></html>
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration><grammarly-mirror data-grammarly-shadow-root="true" class="gr_no_print" style="visibility: visible !important; --rem: 16;"></grammarly-mirror><grammarly-popups data-grammarly-shadow-root="true" class="gr_no_print" style="visibility: visible !important; --rem: 16;"></grammarly-popups></html>
